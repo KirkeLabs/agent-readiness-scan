@@ -1,0 +1,64 @@
+{
+  "name": "@kirkelabs/agent-readiness-scan",
+  "version": "0.1.0",
+  "description": "Audit a website's customs-house posture for AI agents. Scores 8 dimensions — crawler policy, bot auth, MCP/ACP exposure, agent-actionable Product/Offer, brand identity corroboration, regulatory transparency — and generates a drop-in customs declaration (robots.txt + .well-known/ manifests). A gift to the Algorand ecosystem from Kirke Labs.",
+  "type": "module",
+  "bin": {
+    "agent-readiness-scan": "bin/cli.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "LICENSE",
+    "README.md",
+    "AUTHORS",
+    "CITATION.cff"
+  ],
+  "scripts": {
+    "scan": "node bin/cli.js",
+    "test": "node --test \"test/*.test.js\"",
+    "lint": "eslint . --ext .js",
+    "format": "prettier --write \"**/*.{js,json,md}\""
+  },
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "acp",
+    "agentic-commerce",
+    "crawler-policy",
+    "web-bot-auth",
+    "content-signals",
+    "universal-cart",
+    "schema-org",
+    "structured-data",
+    "algorand",
+    "cli",
+    "nodejs"
+  ],
+  "author": "Soleman El Gelawi <soleman@kirkelabs.com> (https://www.kirkelabs.com)",
+  "contributors": [
+    "Steve Kirton <steve@kirkelabs.com> (https://www.kirkelabs.com)"
+  ],
+  "license": "MIT",
+  "homepage": "https://kirkelabs.github.io/agent-readiness-scan/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KirkeLabs/agent-readiness-scan.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KirkeLabs/agent-readiness-scan/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0"
+  }
+}

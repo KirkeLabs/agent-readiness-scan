@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-readiness-scan — Is your brand ready for AI agents? · Kirke Labs</title>
+<meta name="description" content="Open-source CLI that audits a website's customs-house posture for AI agents. Scores 8 dimensions covering crawler policy, MCP/ACP exposure, agent-actionable Product/Offer, brand identity corroboration, and source/regulatory transparency. Generates a drop-in customs declaration. MIT. A gift to the Algorand ecosystem from Kirke Labs.">
+<meta name="author" content="Soleman El Gelawi">
+<meta property="og:title" content="agent-readiness-scan — Is your brand ready for AI agents?">
+<meta property="og:description" content="One command. Eight customs-house dimensions. The drop-in declarations to fix it. Open-source, MIT, from Kirke Labs.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://kirkelabs.github.io/agent-readiness-scan/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "agent-readiness-scan",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Node.js >= 20",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "Soleman El Gelawi",
+    "jobTitle": "CTO",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Kirke Labs",
+      "url": "https://www.kirkelabs.com"
+    },
+    "sameAs": [
+      "https://www.linkedin.com/in/soleman-gelawi/",
+      "https://github.com/sgelawi"
+    ]
+  },
+  "contributor": {
+    "@type": "Person",
+    "name": "Steve Kirton",
+    "jobTitle": "Founder & CEO",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Kirke Labs",
+      "url": "https://www.kirkelabs.com"
+    },
+    "sameAs": [ "https://www.linkedin.com/in/stevekirton-kirkelabs/" ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Kirke Labs",
+    "url": "https://www.kirkelabs.com"
+  },
+  "url": "https://kirkelabs.github.io/agent-readiness-scan/",
+  "codeRepository": "https://github.com/KirkeLabs/agent-readiness-scan"
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E0D;--bg2:#0F1513;--panel:#121A17;--line:#23302B;--line2:#2E3D37;
+    --txt:#E6EDE9;--soft:#A7B5AF;--mute:#6C7C75;--acc:#00D08A;--accd:#0B9C68;--warn:#E0A93C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:'Archivo',sans-serif;line-height:1.7;
+    background-image:radial-gradient(900px 480px at 80% -5%,rgba(0,208,138,.07),transparent 60%)}
+  .wrap{max-width:880px;margin:0 auto;padding:0 28px}
+  a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+  code,kbd{font-family:'JetBrains Mono',monospace}
+  .bar{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,14,13,.85);
+    backdrop-filter:blur(8px);z-index:10}
+  .bar .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px}
+  .nav{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--mute);display:flex;gap:22px}
+  .nav a{color:var(--mute)}.nav a:hover{color:var(--acc);text-decoration:none}
+  header.hero{padding:90px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .chip{display:inline-flex;align-items:center;gap:9px;font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);
+    border:1px solid var(--accd);background:rgba(0,208,138,.05);padding:7px 14px;border-radius:100px;margin-bottom:26px}
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+  h1{font-weight:900;letter-spacing:-.03em;font-size:clamp(38px,6.6vw,66px);line-height:1.02;margin-bottom:20px}
+  h1 .g{background:linear-gradient(96deg,var(--acc),#7af0cd);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .deck{font-size:clamp(17px,2.2vw,21px);color:var(--soft);max-width:600px;margin-bottom:32px}
+  .cmd{display:flex;align-items:center;gap:14px;background:#06100C;border:1px solid var(--line);
+    border-left:3px solid var(--acc);border-radius:8px;padding:16px 20px;font-family:'JetBrains Mono',monospace;
+    font-size:15px;max-width:660px;overflow-x:auto}
+  .cmd .p{color:var(--acc)}
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--acc);margin-bottom:16px}
+  h2{font-weight:800;letter-spacing:-.02em;font-size:clamp(26px,4vw,38px);margin-bottom:18px}
+  p{color:var(--soft);margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px}
+  @media(max-width:680px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 22px}
+  .card h3{font-size:16px;margin-bottom:8px;display:flex;align-items:baseline;gap:10px}
+  .card .n{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--acc)}
+  .card .w{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);margin-left:auto}
+  .card p{font-size:14px;margin:0;color:var(--soft)}
+  footer{background:#070C0A;padding:34px 0;font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .note{font-size:13px;color:var(--mute);font-style:italic;margin-top:18px}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <div class="brand">agent-readiness-scan</div>
+  <div class="nav">
+    <a href="#how">How it scores</a>
+    <a href="https://github.com/KirkeLabs/agent-readiness-scan">GitHub</a>
+    <a href="https://www.kirkelabs.com">Kirke Labs</a>
+  </div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="chip"><span class="pulse"></span>Open-source · MIT · A gift to the Algorand ecosystem</div>
+  <h1>Is your brand ready<br>for <span class="g">AI agents to act on it?</span></h1>
+  <p class="deck">The open web is becoming a customs house. Pages, products, identities, and actions now need to declare what they are, who may fetch them, and which agent may act. This is the audit — and the drop-in declarations to fix it.</p>
+  <div class="cmd"><span class="p">$</span>&nbsp;npx @kirkelabs/agent-readiness-scan https://your-site.com</div>
+  <p class="note">No install. No account. No data leaves your machine. Node ≥ 20.</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="eyebrow">Why it exists</div>
+  <h2>Audits tell you you're invisible. This one ships the declarations.</h2>
+  <p>The 1 June 2026 Kirke Labs strategic paper — <em>The Web Becomes a Customs House</em> — argues the new web bargain is declared-access-for-action. AI search, agentic commerce (ACP, Universal Cart), bot authentication (Web Bot Auth), Cloudflare Content Signals, and the EU DSA/DMA all push in the same direction: every web property now needs a customs-house posture, not just a content strategy. <code>agent-readiness-scan</code> audits that posture across eight dimensions and generates the drop-in <code>robots.txt</code>, <code>.well-known/*</code> manifests, and JSON-LD scaffolds you need to ship the declaration.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="eyebrow">How it scores</div>
+  <h2>Eight customs-house dimensions</h2>
+  <div class="grid">
+    <div class="card"><h3><span class="n">01</span> Per-bot crawler policy <span class="w">w10</span></h3><p>robots.txt names individual AI bots — training, grounding, user-directed — with explicit rules.</p></div>
+    <div class="card"><h3><span class="n">02</span> Declared use-policy signals <span class="w">w7</span></h3><p>Cloudflare Content Signals, <code>noai</code>/<code>noimageai</code> meta, <code>X-Robots-Tag</code> header.</p></div>
+    <div class="card"><h3><span class="n">03</span> Bot-Auth readiness <span class="w">w5</span></h3><p>Web Bot Auth key directory at <code>/.well-known/http-message-signatures-directory</code>.</p></div>
+    <div class="card"><h3><span class="n">04</span> MCP exposure <span class="w">w7</span></h3><p>Model Context Protocol server card + OAuth-protected-resource metadata (NSA-recommended).</p></div>
+    <div class="card"><h3><span class="n">05</span> Agentic-commerce manifests <span class="w">w7</span></h3><p>OpenAI/Stripe ACP and Google Universal Cart manifests at the canonical <code>.well-known/</code> paths.</p></div>
+    <div class="card"><h3><span class="n">06</span> Agent-actionable Product/Offer <span class="w">w7</span></h3><p>Product/Offer JSON-LD complete enough for agent-driven checkout (price, shipping, returns, ratings).</p></div>
+    <div class="card"><h3><span class="n">07</span> Brand identity corroboration <span class="w">w8</span></h3><p>sameAs to Wikidata, Crunchbase, Companies House, SEC EDGAR, GLEIF — registry-grade, not just social.</p></div>
+    <div class="card"><h3><span class="n">08</span> Source provenance & regulatory <span class="w">w5</span></h3><p>dateModified, security.txt, T&amp;Cs, contact, privacy. The customs-form data.</p></div>
+  </div>
+  <p class="note">Full rubric, thresholds and rationale: <a href="https://github.com/KirkeLabs/agent-readiness-scan/blob/main/docs/METHODOLOGY.md">METHODOLOGY.md</a>. These are documented judgement calls — disagree in an issue.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">What you get back</div>
+  <h2>A score, and the customs declaration to fix it</h2>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft)"><b>score.json</b> — machine-readable; gate your CI on it.</li>
+    <li style="padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft)"><b>report.md</b> — per-dimension findings.</li>
+    <li style="padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft)"><b>scorecard.html</b> — self-contained shareable scorecard.</li>
+    <li style="padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft)"><b>customs-declaration/robots.txt</b> — per-bot rules + Cloudflare Content Signals, ready to deploy.</li>
+    <li style="padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft)"><b>customs-declaration/.well-known/security.txt</b> — RFC 9116 scaffold.</li>
+    <li style="padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft)"><b>customs-declaration/.well-known/mcp/server-card.json</b> — MCP server card scaffold.</li>
+    <li style="padding:12px 0;color:var(--soft)"><b>customs-declaration/.well-known/acp/manifest.json</b> — Agentic Commerce Protocol scaffold.</li>
+  </ul>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Honest limits</div>
+  <h2>What it does not claim</h2>
+  <p>This measures <b>heuristic indicators</b> of agent-readiness across 2026 standards (MCP, ACP, UCP, Web Bot Auth, Content Signals). A high score makes a brand easier for agents to discover, declare access to, and act on — it is <b>not a guarantee</b> of agent uptake, citation, or transaction. Most of these standards are emerging, not universal. The bar will rise.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <span>agent-readiness-scan · MIT · Built by Soleman El Gelawi (CTO, Kirke Labs), with Steve Kirton · www.kirkelabs.com</span>
+  <span><a href="https://www.kirkelabs.com">www.kirkelabs.com</a> · <a href="https://github.com/KirkeLabs/agent-readiness-scan">github.com/KirkeLabs/agent-readiness-scan</a></span>
+</div></footer>
+
+</body>
+</html>
