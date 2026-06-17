@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/), and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] — 2026-06-17
+
+### Fixed
+
+- **Windows `npx` execution.** The `bin/cli.js` shebang was published with
+  CRLF line endings in 0.2.0, which corrupts npm's generated bin shim and
+  breaks `npx @kirkelabs/agent-readiness-scan` (`'agent-readiness-scan' is
+  not recognized…`). All text files are now normalized to LF and a
+  `.gitattributes` (`* text=auto eol=lf`) enforces it so it cannot recur.
+  No functional/scoring changes from 0.2.0.
+
 ## [0.2.0] — 2026-06-17
 
 ### Added

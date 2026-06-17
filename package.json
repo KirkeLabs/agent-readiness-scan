@@ -1,6 +1,6 @@
 {
   "name": "@kirkelabs/agent-readiness-scan",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Audit a website's customs-house posture for AI agents. Scores 8 dimensions — crawler policy, bot auth, MCP/ACP exposure, agent-actionable Product/Offer, brand identity corroboration, regulatory transparency — and generates a drop-in customs declaration (robots.txt + .well-known/ manifests). A gift to the Algorand ecosystem from Kirke Labs.",
   "type": "module",
   "bin": {
