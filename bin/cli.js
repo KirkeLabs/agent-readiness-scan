@@ -54,6 +54,7 @@ ${BOLD}Outputs written to <dir>${RESET}
     .well-known/security.txt
     .well-known/mcp/server-card.json
     .well-known/acp/manifest.json
+    .well-known/agent-access.json
 
 MIT · Kirke Labs · www.kirkelabs.com
 `);
@@ -91,7 +92,9 @@ async function main() {
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
   if (!args.json) {
-    console.log(`\n${CYAN}⟶  Scanning ${BOLD}${url}${RESET}${CYAN} for agent-readiness…${RESET}\n`);
+    console.log(
+      `\n${CYAN}⟶  Scanning ${BOLD}${url}${RESET}${CYAN} for agent-readiness…${RESET}\n`,
+    );
   }
 
   const result = await scan(url);

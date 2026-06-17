@@ -111,7 +111,10 @@ const HTML_BAD = `<!DOCTYPE html><html><head><title>App</title></head>
 <body><div id="root"></div><script src="/bundle.js"></script></body></html>`;
 
 const wellKnownGood = {
-  securityTxt: { found: true, content: 'Contact: mailto:s@example.com\nExpires: 2027-01-01T00:00:00Z\n' },
+  securityTxt: {
+    found: true,
+    content: 'Contact: mailto:s@example.com\nExpires: 2027-01-01T00:00:00Z\n',
+  },
   mcpServerCard: {
     found: true,
     content: JSON.stringify({
@@ -119,7 +122,10 @@ const wellKnownGood = {
       tools: [{ name: 'search', description: 'search' }],
     }),
   },
-  acpManifest: { found: true, content: JSON.stringify({ version: '2026-04-17', merchant: {} }) },
+  acpManifest: {
+    found: true,
+    content: JSON.stringify({ version: '2026-04-17', merchant: {} }),
+  },
   ucp: { found: true, content: JSON.stringify({ version: '2026-05', shopping: {} }) },
   botAuthDirectory: {
     found: true,
@@ -127,11 +133,17 @@ const wellKnownGood = {
   },
   oauthProtectedResource: {
     found: true,
-    content: JSON.stringify({ resource: 'https://example.com', authorization_servers: ['https://auth.example.com'] }),
+    content: JSON.stringify({
+      resource: 'https://example.com',
+      authorization_servers: ['https://auth.example.com'],
+    }),
   },
   oauthAuthorizationServer: {
     found: true,
-    content: JSON.stringify({ issuer: 'https://auth.example.com', code_challenge_methods_supported: ['S256'] }),
+    content: JSON.stringify({
+      issuer: 'https://auth.example.com',
+      code_challenge_methods_supported: ['S256'],
+    }),
   },
 };
 
@@ -144,6 +156,62 @@ const wellKnownBad = {
   oauthProtectedResource: { found: false, content: '' },
   oauthAuthorizationServer: { found: false, content: '' },
 };
+
+// ---------- OAA / x402 fixtures (standards-neutral additions) ----------
+
+// A "default-all-absent" well-known map, overlaid per test. Keeps the OAA
+// regression fixtures from accidentally inheriting unrelated signals.
+const wk = (over = {}) => ({
+  securityTxt: { found: false, content: '' },
+  mcpServerCard: { found: false, content: '' },
+  acpManifest: { found: false, content: '' },
+  ucp: { found: false, content: '' },
+  agentAccess: { found: false, content: '' },
+  botAuthDirectory: { found: false, content: '' },
+  oauthProtectedResource: { found: false, content: '' },
+  oauthAuthorizationServer: { found: false, content: '' },
+  ...over,
+});
+
+// OAA policy that both transacts (x402 charge) AND enforces per-call gating.
+const OAA_ENFORCED = JSON.stringify({
+  version: '0.1',
+  defaults: { requireAgentIdentity: true, decision: 'allow' },
+  rules: [
+    { match: { purpose: 'ai-train' }, decision: 'deny' },
+    {
+      match: { tool: 'buy' },
+      decision: 'charge',
+      payment: { type: 'x402', network: 'algorand', settlement: 'USDC' },
+    },
+  ],
+});
+
+// MCP server card declaring an Open Agent Access authorization model.
+const MCP_CARD_OAA = JSON.stringify({
+  name: 'example-mcp',
+  tools: [{ name: 'buy', description: 'purchase' }],
+  authorization: {
+    model: 'open-agent-access',
+    policy: 'https://example.com/.well-known/agent-access.json',
+  },
+});
+
+const MCP_CARD_PLAIN = JSON.stringify({
+  name: 'example-mcp',
+  tools: [{ name: 'search', description: 'search' }],
+});
+
+const ACP_VALID = JSON.stringify({ version: '2026-04-17', merchant: {} });
+const UCP_VALID = JSON.stringify({ version: '2026-05', shopping: {} });
+const OAUTH_PR = JSON.stringify({
+  resource: 'https://example.com',
+  authorization_servers: ['https://auth.example.com'],
+});
+const OAUTH_AS = JSON.stringify({
+  issuer: 'https://auth.example.com',
+  code_challenge_methods_supported: ['S256'],
+});
 
 const ctxGood = () => ({
   $: load(HTML_GOOD),
@@ -212,6 +280,58 @@ test('mcp-exposure: no card scores 0', () => {
   assert.equal(r.score, 0);
 });
 
+// --- OAA-guard as a standards-neutral alternative scoped-auth path ---
+
+test('mcp-exposure: card + tools + OAA-guard with enforced policy scores 7', () => {
+  const r = mcpExposure.run({
+    wellKnown: wk({
+      mcpServerCard: { found: true, content: MCP_CARD_OAA },
+      agentAccess: { found: true, content: OAA_ENFORCED },
+    }),
+  });
+  assert.equal(r.score, 7);
+  assert.equal(r.detail.oaaGuard.model, true);
+  assert.equal(r.detail.oaaGuard.enforced, true);
+});
+
+test('mcp-exposure: card + tools + OAA model only (no enforced policy) scores 6', () => {
+  const r = mcpExposure.run({
+    wellKnown: wk({ mcpServerCard: { found: true, content: MCP_CARD_OAA } }),
+  });
+  assert.equal(r.score, 6);
+  assert.equal(r.detail.oaaGuard.model, true);
+  assert.equal(r.detail.oaaGuard.enforced, false);
+});
+
+test('mcp-exposure: card + tools alone scores 4', () => {
+  const r = mcpExposure.run({
+    wellKnown: wk({ mcpServerCard: { found: true, content: MCP_CARD_PLAIN } }),
+  });
+  assert.equal(r.score, 4);
+});
+
+test('mcp-exposure: card + tools + OAuth + PKCE unchanged scores 7 (regression)', () => {
+  const r = mcpExposure.run({
+    wellKnown: wk({
+      mcpServerCard: { found: true, content: MCP_CARD_PLAIN },
+      oauthProtectedResource: { found: true, content: OAUTH_PR },
+      oauthAuthorizationServer: { found: true, content: OAUTH_AS },
+    }),
+  });
+  assert.equal(r.score, 7);
+  assert.equal(r.detail.oaaGuard.model, false);
+});
+
+test('mcp-exposure: card + tools + OAuth (no PKCE) unchanged scores 6 (regression)', () => {
+  const r = mcpExposure.run({
+    wellKnown: wk({
+      mcpServerCard: { found: true, content: MCP_CARD_PLAIN },
+      oauthProtectedResource: { found: true, content: OAUTH_PR },
+    }),
+  });
+  assert.equal(r.score, 6);
+});
+
 test('agentic-commerce: both ACP and UCP scores 7', () => {
   const r = agenticCommerce.run(ctxGood());
   assert.equal(r.score, 7);
@@ -220,6 +340,55 @@ test('agentic-commerce: both ACP and UCP scores 7', () => {
 test('agentic-commerce: neither manifest scores 0', () => {
   const r = agenticCommerce.run(ctxBad());
   assert.equal(r.score, 0);
+});
+
+// --- OAA-x402 as a third standards-neutral commerce declaration ---
+
+test('agentic-commerce: OAA-x402 only scores 5', () => {
+  const r = agenticCommerce.run({
+    wellKnown: wk({ agentAccess: { found: true, content: OAA_ENFORCED } }),
+  });
+  assert.equal(r.score, 5);
+  assert.equal(r.detail.oaaX402.valid, true);
+});
+
+test('agentic-commerce: OAA-x402 + UCP scores 7', () => {
+  const r = agenticCommerce.run({
+    wellKnown: wk({
+      ucp: { found: true, content: UCP_VALID },
+      agentAccess: { found: true, content: OAA_ENFORCED },
+    }),
+  });
+  assert.equal(r.score, 7);
+});
+
+test('agentic-commerce: ACP-only unchanged scores 5 (regression)', () => {
+  const r = agenticCommerce.run({
+    wellKnown: wk({ acpManifest: { found: true, content: ACP_VALID } }),
+  });
+  assert.equal(r.score, 5);
+  assert.equal(r.detail.oaaX402.valid, false);
+});
+
+test('agentic-commerce: OAA policy without an x402 charge rule does not count', () => {
+  const noCharge = JSON.stringify({
+    version: '0.1',
+    rules: [{ match: { purpose: 'read' }, decision: 'allow' }],
+  });
+  const r = agenticCommerce.run({
+    wellKnown: wk({ agentAccess: { found: true, content: noCharge } }),
+  });
+  assert.equal(r.score, 0);
+  assert.equal(r.detail.oaaX402.found, true);
+  assert.equal(r.detail.oaaX402.valid, false);
+});
+
+test('agentic-commerce: malformed OAA policy warns, does not throw', () => {
+  const r = agenticCommerce.run({
+    wellKnown: wk({ agentAccess: { found: true, content: '{not json' } }),
+  });
+  assert.equal(r.score, 0);
+  assert.ok(r.findings.some((f) => f.level === 'warn'));
 });
 
 test('product-offer: full Offer + Product scores >=6', () => {
@@ -253,7 +422,7 @@ test('source-regulatory: nothing scores 0', () => {
   assert.equal(r.score, 0);
 });
 
-test('generators: customs declaration produces all 4 files', () => {
+test('generators: customs declaration produces all 5 files', () => {
   const out = generateCustomsDeclaration(ctxGood());
   assert.ok(out['robots.txt'].includes('GPTBot'));
   assert.ok(out['.well-known/security.txt'].includes('Contact:'));
@@ -261,6 +430,25 @@ test('generators: customs declaration produces all 4 files', () => {
   assert.equal(typeof card.name, 'string');
   const acp = JSON.parse(out['.well-known/acp/manifest.json']);
   assert.equal(typeof acp.version, 'string');
+  // OAA scaffold present, and the server card points at it.
+  assert.equal(card.authorization.model, 'open-agent-access');
+  assert.equal(typeof card.authorization.policy, 'string');
+  const oaa = JSON.parse(out['.well-known/agent-access.json']);
+  assert.equal(oaa.defaults.requireAgentIdentity, true);
+  assert.ok(oaa.rules.some((r) => r.decision === 'charge' && r.payment.type === 'x402'));
+});
+
+// The generated scaffold must itself satisfy the checks it teaches.
+test('generators: emitted OAA scaffold validates in checks 04 + 05', () => {
+  const out = generateCustomsDeclaration(ctxGood());
+  const wellKnown = wk({
+    mcpServerCard: { found: true, content: out['.well-known/mcp/server-card.json'] },
+    agentAccess: { found: true, content: out['.well-known/agent-access.json'] },
+  });
+  assert.equal(agenticCommerce.run({ wellKnown }).detail.oaaX402.valid, true);
+  const mcp = mcpExposure.run({ wellKnown });
+  assert.equal(mcp.detail.oaaGuard.model, true);
+  assert.equal(mcp.detail.oaaGuard.enforced, true);
 });
 
 test('grade thresholds', () => {

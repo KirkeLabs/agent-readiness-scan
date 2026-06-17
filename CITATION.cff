@@ -1,23 +1,23 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "agent-readiness-scan"
-abstract: "Open-source customs-house auditor for AI agents: scores 8 weighted dimensions covering crawler policy, agent-action surfaces (MCP/ACP), Product/Offer completeness, and brand identity corroboration. Generates a drop-in customs declaration (robots.txt + .well-known/ manifests)."
+message: 'If you use this software, please cite it as below.'
+title: 'agent-readiness-scan'
+abstract: 'Open-source customs-house auditor for AI agents: scores 8 weighted dimensions covering crawler policy, agent-action surfaces (MCP/ACP), Product/Offer completeness, and brand identity corroboration. Generates a drop-in customs declaration (robots.txt + .well-known/ manifests).'
 type: software
 license: MIT
-repository-code: "https://github.com/KirkeLabs/agent-readiness-scan"
-url: "https://kirkelabs.github.io/agent-readiness-scan/"
-version: 0.1.0
-date-released: 2026-06-01
+repository-code: 'https://github.com/KirkeLabs/agent-readiness-scan'
+url: 'https://kirkelabs.github.io/agent-readiness-scan/'
+version: 0.2.0
+date-released: 2026-06-17
 authors:
   - given-names: Soleman
     family-names: El Gelawi
     email: soleman@kirkelabs.com
-    affiliation: "Kirke Labs"
+    affiliation: 'Kirke Labs'
     # sameAs: https://www.linkedin.com/in/soleman-gelawi/ , https://github.com/sgelawi
   - given-names: Steve
     family-names: Kirton
     email: steve@kirkelabs.com
-    affiliation: "Kirke Labs"
+    affiliation: 'Kirke Labs'
     # sameAs: https://www.linkedin.com/in/stevekirton-kirkelabs/
 keywords:
   - ai-agents
