@@ -1,0 +1,10 @@
+# Normalize line endings to LF for all text files. This keeps the published
+# package — especially the bin/cli.js shebang — free of CRLF, which would
+# otherwise corrupt npm's generated bin shim on install (breaking `npx`).
+* text=auto eol=lf
+
+# Binary types that must never be normalized.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary

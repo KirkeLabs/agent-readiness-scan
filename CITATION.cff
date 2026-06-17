@@ -6,7 +6,7 @@ type: software
 license: MIT
 repository-code: 'https://github.com/KirkeLabs/agent-readiness-scan'
 url: 'https://kirkelabs.github.io/agent-readiness-scan/'
-version: 0.2.0
+version: 0.2.1
 date-released: 2026-06-17
 authors:
   - given-names: Soleman
