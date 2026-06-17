@@ -5,7 +5,7 @@
  *   import { scan } from '@kirkelabs/agent-readiness-scan';
  *   const result = await scan('https://example.com');
  *
- * Pre-fetches the target page + robots.txt + 7 .well-known/* paths in
+ * Pre-fetches the target page + robots.txt + 8 .well-known/* paths in
  * parallel, then runs 8 pure check functions against the assembled
  * context. Each check is a synchronous module that exports
  * `meta` ({id, title, weight, why}) and `run(ctx)`.
@@ -31,6 +31,7 @@ const WELL_KNOWN_PATHS = {
   mcpServerCard: '/.well-known/mcp/server-card.json',
   acpManifest: '/.well-known/acp/manifest.json',
   ucp: '/.well-known/ucp',
+  agentAccess: '/.well-known/agent-access.json',
   botAuthDirectory: '/.well-known/http-message-signatures-directory',
   oauthProtectedResource: '/.well-known/oauth-protected-resource',
   oauthAuthorizationServer: '/.well-known/oauth-authorization-server',

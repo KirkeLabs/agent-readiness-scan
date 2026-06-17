@@ -8,6 +8,18 @@
  *
  * NSA's May-2026 guidance recommends OAuth-protected-resource metadata
  * + PKCE/S256; we check for both as positive signals.
+ *
+ * Scoped auth is scored standards-neutrally: a card can declare its
+ * trust boundary via EITHER OAuth-protected-resource (+PKCE) OR an Open
+ * Agent Access policy guard (+enforced policy). The two paths are
+ * mutually-reinforcing but capped — neither is privileged and the OAA
+ * path cannot push the dimension above the same ceiling OAuth reaches.
+ *
+ * Disclosure: Open Agent Access (OAA) is implemented by Kirke Labs, the
+ * author of this scanner. It is recognized here as one of several live
+ * scoped-auth postures, held to the same evidentiary bar as OAuth: a
+ * real, parseable artifact (an `authorization.model` declaration, plus a
+ * policy that genuinely requires an agent passport and gates calls).
  */
 
 export const meta = {
@@ -19,7 +31,11 @@ export const meta = {
 
 export function run({ wellKnown }) {
   const findings = [];
-  const detail = { card: { found: false, valid: false }, oauth: { found: false, pkce: false } };
+  const detail = {
+    card: { found: false, valid: false },
+    oauth: { found: false, pkce: false },
+    oaaGuard: { model: false, enforced: false },
+  };
 
   const card = wellKnown?.mcpServerCard;
   if (!card || !card.found) {
@@ -64,6 +80,8 @@ export function run({ wellKnown }) {
     score = 3;
   }
 
+  // --- Scoped-auth posture: OAuth path OR Open Agent Access path. ---
+
   // OAuth-protected-resource metadata (per NSA May-2026 guidance).
   const oauth = wellKnown?.oauthProtectedResource;
   if (oauth && oauth.found) {
@@ -93,10 +111,53 @@ export function run({ wellKnown }) {
     } catch {
       // ignore parse errors; partial credit already awarded.
     }
-  } else {
+  }
+
+  // Open Agent Access guard: per-tool authorization via a published policy.
+  // Functionally parallel to OAuth-protected-resource as a trust boundary.
+  const authz = parsed.authorization;
+  const hasOaaModel =
+    authz?.model === 'open-agent-access' || typeof authz?.policy === 'string';
+  if (hasOaaModel) {
+    detail.oaaGuard.model = true;
+    score += 2;
+    findings.push({
+      level: 'pass',
+      msg: 'Server card declares an Open Agent Access authorization model (scoped per-tool policy) — a trust-boundary posture parallel to OAuth-protected-resource.',
+    });
+    // Confirm the referenced policy genuinely enforces per-call gating:
+    // an agent passport is required AND at least one deny/charge decision.
+    const oaa = wellKnown?.agentAccess;
+    if (oaa && oaa.found) {
+      try {
+        const policy = JSON.parse(oaa.content);
+        const rules = Array.isArray(policy?.rules) ? policy.rules : [];
+        const gated = rules.some(
+          (r) => r?.decision === 'deny' || r?.decision === 'charge',
+        );
+        if (policy?.defaults?.requireAgentIdentity === true && gated) {
+          detail.oaaGuard.enforced = true;
+          score += 1;
+          findings.push({
+            level: 'pass',
+            msg: 'Referenced Open Agent Access policy enforces per-call gating (agent passport required + deny/charge decisioning).',
+          });
+        } else {
+          findings.push({
+            level: 'warn',
+            msg: 'Open Agent Access policy present but does not enforce per-call gating (needs `defaults.requireAgentIdentity: true` and a deny/charge rule).',
+          });
+        }
+      } catch {
+        // ignore parse errors; partial credit already awarded for the declared model.
+      }
+    }
+  }
+
+  if (!detail.oauth.found && !detail.oaaGuard.model) {
     findings.push({
       level: 'warn',
-      msg: 'No `/.well-known/oauth-protected-resource` metadata. NSA guidance recommends scoped OAuth gating before tool-call forwarding.',
+      msg: 'No scoped-auth posture declared. Add `/.well-known/oauth-protected-resource` (OAuth, per NSA guidance) or an `authorization.model: "open-agent-access"` policy before tool-call forwarding.',
     });
   }
 
