@@ -1,9 +1,11 @@
 # agent-readiness-scan
 
 [![npm version](https://img.shields.io/npm/v/@kirkelabs/agent-readiness-scan?color=00dc94&style=flat)](https://www.npmjs.com/package/@kirkelabs/agent-readiness-scan)
+[![npm downloads](https://img.shields.io/npm/dm/@kirkelabs/agent-readiness-scan?color=00dc94&style=flat)](https://www.npmjs.com/package/@kirkelabs/agent-readiness-scan)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00dc94?style=flat)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-00dc94?style=flat)](https://nodejs.org)
-[![CI](https://img.shields.io/badge/CI-passing-00dc94?style=flat)](./.github/workflows/ci.yml)
+[![CI](https://github.com/KirkeLabs/agent-readiness-scan/actions/workflows/ci.yml/badge.svg)](https://github.com/KirkeLabs/agent-readiness-scan/actions/workflows/ci.yml)
+[![Provenance](https://img.shields.io/badge/npm%20provenance-ready-00dc94?style=flat)](https://docs.npmjs.com/generating-provenance-statements)
 
 **Is your brand ready for AI agents to act on it?** Audit your customs-house posture — crawler policy, MCP/ACP exposure, agent-actionable Product/Offer, brand identity corroboration — and get the drop-in files to fix it.
 
@@ -113,6 +115,12 @@ import { scan } from '@kirkelabs/agent-readiness-scan';
 const result = await scan('https://your-site.com');
 console.log(result.score, result.grade);
 ```
+
+## Provenance & supply chain
+
+Releases are published from GitHub Actions with `id-token: write` and `npm publish --provenance --access public`, so new npm releases can carry Sigstore-backed provenance linking the tarball to the public repository, workflow, and commit. Verify installed package signatures and attestations with `npm audit signatures` on a recent npm CLI.
+
+The package metadata deliberately points to this public repository, issue tracker, methodology, citation file, and MIT licence so npm users can inspect where the scanner came from before running it.
 
 ## Limitations (read this)
 
